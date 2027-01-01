@@ -70,7 +70,16 @@ export function optimize(lists, mode, budget) {
   const fastest =
     mode === 'demo' ? [...ok].sort((a, b) => a.eta - b.eta)[0] : undefined
   const results = [
-    ...new Set([ok[0], single, split, fastest, ...ok].filter(Boolean)),
+    ...new Set(
+      [
+        ok[0],
+        single,
+        split,
+        fastest,
+        ...ok.filter((c) => c.orders.length === 1),
+        ...ok,
+      ].filter(Boolean),
+    ),
   ]
     .slice(0, 5)
     .sort((a, b) => a.total - b.total)

@@ -9,19 +9,23 @@ Use Node.js 24 or newer. From the project folder run
 ```sh
 npm ci
 npm test
-npm run demo
+npm run preview
 ```
 
-Type `tomato 750g`, then `1` to review the cheapest option. Try `2 rolls rated 4+ under ₹200`, `paneer roll`, `food biryani` or `onion 1.5 kg`. Type `exit` to quit. The terminal demo always uses fictional offers. No keys required.
+Open [the local preview](http://127.0.0.1:4318). Select any price to inspect the packs, fees and discounts in that basket. Choose **Split & save** for an example where two deliveries cost less. **Simulate checkout** only records the end of the conversation in memory. No payment request, merchant cart or order is created.
+
+For terminal chat use `npm run demo`. Type `tomato 750g`, then `1` to review the cheapest option. Try `2 rolls rated 4+ under ₹200`, `paneer roll`, `food biryani` or `onion 1.5 kg`. Type `exit` to quit. The terminal demo always uses fictional offers. No keys required.
 
 Demo merchants include Swiggy Instamart, Blinkit, BigBasket, Zepto, Swiggy Food, Zomato, EatSure and Toing. None have been verified with live credentials in this build.
 
 ## How comparisons work
 
-- One item per search. Default grocery weight is 1 kg. Use g or kg. For a dish, prefix with food or specify a count. Rolls and several common dishes default to one portion.
+- For a basket send 2–8 items separated by commas, new lines or “and”. Try `1kg tomato, 2kg potato, 1L milk and 6 eggs under ₹220`. Use `2kg rice, 1kg apple` for the split example. The optional trailing budget applies to the entire list. Use g/kg for weight, ml/L for drinks, and counts for eggs and bananas. For a single item send its name. Default grocery weight is 1 kg. Use g or kg. For a dish, prefix with food or specify a count. Rolls and several common dishes default to one portion.
 - The parser handles simple English patterns. Results must match the query words. Use specific terms for variants. Verify dietary requirements directly with the restaurant.
-- Each offer uses enough identical packs to meet the weight, rounded up. The first five matches are ranked by merchandise subtotal, then restaurant rating and unit price. A minimum rating excludes unknown ratings. All calculations use integer paise.
-- Results cover returned offers only. No mixed packs, multi-item carts, minimum order checks, fees, taxes or coupons. Search prices and restaurant availability may change.
+- Each offer uses enough identical packs to meet the weight, rounded up. Single-item matches are ranked by merchandise subtotal, then restaurant rating and unit price. A minimum rating excludes unknown ratings. All calculations use integer paise.
+- Basket comparison tries all combinations of the returned offers up to 100,000 combinations. It keeps each line with a single merchant and groups separate restaurants as separate orders. It shows up to five alternatives, prioritizing the cheapest single, cheapest split and fastest available plans. Missing lines prevent a recommendation.
+- Demo baskets use fictional per-order fees, minimums, discounts and delivery times. Split ETA assumes concurrent orders. Live results compare **merchandise subtotals only**. Delivery charges, coupons, taxes, merchant minimums and ETAs need verified checkout quotes. The lowest live subtotal may not have the lowest final price.
+- In WhatsApp or the terminal send `ADD 1L milk`, `EDIT`, `CHANGE 1 to 500g tomato`, `REMOVE 2` or `CART`. Select a number to see the breakdown. Demo checkout requires a second confirmation. WhatsApp buttons expire after five minutes or when replaced by a new comparison. The preview has no live mode.
 - Selection gives a merchant link when supplied by a configured feed, otherwise a manual search summary and merchant homepage. No cart is created or order submitted. Verify quantity, address and total before paying inside the merchant app.
 
 ## Local MCP
@@ -39,7 +43,7 @@ Configure your client's stdio server entry using absolute paths. Omit the enviro
 }
 ```
 
-Call `compare` with `{"input":"tomato 750g"}`. The optional location object takes numeric latitude and longitude. Pass the returned id and one-based choice to `checkout` within five minutes. Run one server per local user. The most recent 100 quotes are kept in memory.
+Call `compare` with `{"input":"tomato 750g"}`. For basket comparison use the same tool with a list in input. The optional location object takes numeric latitude and longitude. Pass the returned id and one-based choice to `checkout` within five minutes. Run one server per local user. The most recent 100 quotes are kept in memory.
 
 ## WhatsApp Cloud API
 
@@ -58,7 +62,7 @@ Set MODE=live only for authorized testing. No automatic demo fallback. The local
 
 **Other providers** — Zomato, Blinkit, BigBasket, Zepto, EatSure and Toing require authorized integrations. The generic feed adapter needs a compatible endpoint you control or have permission to use. The example endpoint is a placeholder. Copy partners.example.json to partners.json, set PARTNERS_FILE to its absolute path and configure the bearer token named in each entry. Use the exact merchant names above and category grocery or food.
 
-The adapter sends an HTTPS POST with query, category, latitude and longitude. Return JSON with available offers only. Use integer paise, grams for grocery packs, restaurant and optional restaurant rating for dishes. Optional max limits purchasable units. Use an HTTPS merchant URL on the exact origin listed in compare.js.
+The adapter sends an HTTPS POST with query, category, latitude and longitude. Return JSON with available offers only. Use integer paise, one of grams, ml or pieces for grocery packs, restaurant and optional restaurant rating for dishes. Supply storeId to distinguish branches with the same name. Optional max limits purchasable units. Use an HTTPS merchant URL on the exact origin listed in compare.js.
 
 ```json
 {"offers":[{"name":"Local tomato","grams":500,"paise":1800,"max":5}]}

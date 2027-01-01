@@ -15,3 +15,4 @@ The customer now wants checkout inside WhatsApp. Keep the existing release gate 
 1. Support lists, quantities in grams, millilitres and pieces, whole-basket budgets, complete single and split orders, fees, minimums, coupons and delivery estimates. Test missing stock and grouping by restaurant.
 2. Wire comparisons and review into MCP and WhatsApp. Add reply buttons, edits, separate customer sessions and explicit simulated checkout. Keep live purchases disabled until a verified merchant payment integration is available.
 3. Provide a local browser preview of the chat with no keys or customer installation. Test end to end and document deployment limits.
+Basket milestones 1–3 verified locally. Live merchant quotes, customer authorization, fulfillment, payment confirmation and public WhatsApp deployment remain pending.
