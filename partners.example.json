@@ -1,0 +1,8 @@
+[
+  {
+    "provider": "Blinkit",
+    "category": "grocery",
+    "endpoint": "https://example.invalid/search",
+    "tokenEnv": "BLINKIT_FEED_TOKEN"
+  }
+]
