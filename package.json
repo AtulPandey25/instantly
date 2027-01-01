@@ -1,0 +1,19 @@
+{
+  "name": "instantly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "mcp": "node --env-file-if-exists=.env mcp.js",
+    "bot": "node --env-file-if-exists=.env bot.js",
+    "demo": "node demo.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}
