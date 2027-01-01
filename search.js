@@ -13,6 +13,7 @@ export function mapSwiggy(data, food, unit) {
         provider: 'Swiggy',
         name: d.name,
         restaurant: d.restaurantName,
+        storeId: d.restaurantId,
         rating: d.restaurantRating,
         paise: price(d.price),
       }))
@@ -22,14 +23,18 @@ export function mapSwiggy(data, food, unit) {
       p.variations.flatMap((v) => {
         const m = v.quantityDescription
           ?.trim()
-          .match(/^(\d+(?:\.\d+)?)\s*(kg|g|gm|grams?)$/i)
+          .match(/^(\d+(?:\.\d+)?)\s*(kg|g|gm|grams?|ml|l|pcs?|pieces?)$/i)
         if (!m || !v.isInStockAndAvailable) return []
         return [
           {
             provider: 'Instamart',
             name: v.displayName || p.displayName,
-            grams: Math.round(
-              Number(m[1]) * (m[2].toLowerCase() === 'kg' ? 1000 : 1),
+            [/^p/i.test(m[2])
+              ? 'pieces'
+              : /^(ml|l)/i.test(m[2])
+                ? 'ml'
+                : 'grams']: Math.round(
+              Number(m[1]) * (/^(kg|l)$/i.test(m[2]) ? 1000 : 1),
             ),
             max: v.maxQuantity,
             paise: price(v.price.offerPrice),
@@ -96,7 +101,7 @@ export async function search(
   location,
   mode = process.env.MODE || 'demo',
 ) {
-  const request = parse(input)
+  const request = typeof input === 'string' ? parse(input) : input
   if (mode === 'demo') return { mode, request, results: rank(request, samples) }
   if (mode !== 'live') throw Error('Unknown MODE')
   const latitude = location?.latitude ?? Number(process.env.LATITUDE || NaN)
@@ -141,7 +146,15 @@ export function select(report, index) {
     o.provider,
     o.restaurant,
     o.name,
-    o.packs + ' × ' + (o.grams ? o.grams + 'g' : 'portion'),
+    o.packs +
+      ' × ' +
+      (o.grams
+        ? o.grams + 'g'
+        : o.ml
+          ? o.ml + 'ml'
+          : o.pieces
+            ? o.pieces + 'pc'
+            : 'portion'),
     '₹' + (o.total / 100).toFixed(2) + ' before fees',
   ]
     .filter(Boolean)
