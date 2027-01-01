@@ -1,4 +1,5 @@
 import { webhook } from './webhook.js'
+import { outgoing } from './chat.js'
 const env = process.env
 for (const key of [
   'WA_APP_SECRET',
@@ -25,12 +26,7 @@ webhook(env, async (to, body) => {
       authorization: 'Bearer ' + env.WA_ACCESS_TOKEN,
       'content-type': 'application/json',
     },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      to,
-      type: 'text',
-      text: { body },
-    }),
+    body: JSON.stringify(outgoing(to, body)),
   })
   if (!response.ok) throw Error('Delivery failed')
 }).listen(Number(env.PORT || 3000), '127.0.0.1', () =>

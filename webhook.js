@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { chat } from './chat.js'
 
 export function webhook(config, send) {
-  const answer = chat(config.MODE)
+  const answer = chat(config.MODE, true)
   const seen = new Map()
   const queues = new Map()
   const cleanup = setInterval(() => {

@@ -65,6 +65,11 @@ test('MCP comparison and handoff over stdio', async () => {
       arguments: { id: r.structuredContent.id, choice: 1 },
     })
     assert.match(selected.content[0].text, /No order placed/)
+    const cart = await client.callTool({
+      name: 'compare',
+      arguments: { input: '2kg rice, 1kg apple' },
+    })
+    assert.equal(cart.structuredContent.results[0].orders.length, 2)
   } finally {
     await client.close()
   }

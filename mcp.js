@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
-import { search, select } from './search.js'
-import { format, InputError } from './compare.js'
+import { compare, review, summary } from './basket.js'
+import { InputError } from './compare.js'
 import { randomUUID } from 'node:crypto'
 
 const server = new McpServer({ name: 'instantly', version: '0.1.0' })
@@ -14,9 +14,9 @@ server.registerTool(
   'compare',
   {
     description:
-      'Compare grocery or dish subtotals. Try tomato 750g or 2 rolls rated 4+ under ₹200. Prefix other dishes with food. Demo offers are fictional.',
+      'Compare single items or baskets like 1kg tomato, 1L milk and 6 eggs. Live subtotals exclude fees. Try tomato 750g or 2 rolls rated 4+ under ₹200. Prefix other dishes with food. Demo offers are fictional.',
     inputSchema: {
-      input: z.string().max(180),
+      input: z.string().max(800),
       location: z
         .object({
           latitude: z.number().min(-90).max(90),
@@ -27,12 +27,12 @@ server.registerTool(
   },
   async ({ input, location }) => {
     try {
-      const report = await search(input, location)
+      const report = await compare(input, location)
       report.results = report.results.slice(0, 5)
       const id = randomUUID()
       if (quotes.size >= 100) quotes.delete(quotes.keys().next().value)
       quotes.set(id, { report, until: Date.now() + 300000 })
-      return reply(format(report) + '\nQuote ' + id, { ...report, id })
+      return reply(summary(report) + '\nQuote ' + id, { ...report, id })
     } catch (e) {
       return reply(
         e instanceof InputError ? e.message : 'Check provider configuration.',
@@ -53,7 +53,7 @@ server.registerTool(
     const q = quotes.get(id)
     if (!q || q.until < Date.now() || !q.report.results[choice - 1])
       return reply('Compare again or check selection.', {}, true)
-    return reply(select(q.report, choice))
+    return reply(review(q.report, choice))
   },
 )
 await server.connect(new StdioServerTransport())

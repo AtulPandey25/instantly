@@ -19,7 +19,7 @@ test('challenge, signatures, duplicates, session isolation and selection', async
   const sent = []
   const server = webhook(
     { WA_VERIFY_TOKEN: 'test', WA_APP_SECRET: 'secret', WA_PHONE_ID: '42' },
-    async (to, msg) => sent.push(msg),
+    async (to, msg) => sent.push(msg.body ?? msg),
   )
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')

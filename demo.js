@@ -6,7 +6,7 @@ const terminal = createInterface({
   output: process.stdout,
 })
 console.log(
-  'Instantly • demo only. Try tomato 750g or 2 rolls rated 4+ under ₹200. Type exit to quit.',
+  'Instantly • demo only. Type hi for help or try 2kg rice, 1kg apple. Type exit to quit.',
 )
 terminal.prompt()
 for await (const body of terminal) {
